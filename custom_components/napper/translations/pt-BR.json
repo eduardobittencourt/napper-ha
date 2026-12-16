@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar ao Napper",
+        "description": "Informe o e-mail da sua conta Napper. Um código de verificação único será enviado para o seu e-mail.",
+        "data": {
+          "email": "Endereço de e-mail"
+        }
+      },
+      "otp": {
+        "title": "Código de verificação",
+        "description": "Digite o código único enviado para {email}.",
+        "data": {
+          "otp": "Código de verificação"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reautenticar Napper",
+        "description": "Sua sessão do Napper expirou. Confirme seu e-mail para receber um novo código.",
+        "data": {
+          "email": "Endereço de e-mail"
+        }
+      }
+    },
+    "error": {
+      "invalid_email": "Informe um endereço de e-mail válido.",
+      "invalid_auth": "Código de verificação inválido ou expirado.",
+      "cannot_connect": "Não foi possível conectar à API do Napper.",
+      "rate_limited": "Muitas requisições. Aguarde um momento e tente novamente.",
+      "no_babies": "Nenhum perfil de bebê foi encontrado nesta conta Napper.",
+      "unknown": "Ocorreu um erro inesperado."
+    },
+    "abort": {
+      "already_configured": "Esta conta Napper já está configurada.",
+      "reauth_successful": "Reautenticação com o Napper concluída."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções do Napper",
+        "description": "Defina com que frequência o Home Assistant consulta o Napper.",
+        "data": {
+          "poll_interval": "Intervalo de atualização (segundos)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "sleeping": { "name": "Dormindo" },
+      "night_sleeping": { "name": "Sono noturno" },
+      "day_mode": { "name": "Modo dia" },
+      "napping": { "name": "Em soneca" },
+      "nap_paused": { "name": "Soneca pausada" },
+      "night_waking": { "name": "Despertar noturno" },
+      "nursing": { "name": "Amamentando" }
+    },
+    "sensor": {
+      "sleep_state": {
+        "name": "Estado do sono",
+        "state": {
+          "awake": "Acordado",
+          "napping": "Em soneca",
+          "nap_paused": "Soneca pausada",
+          "night_sleeping": "Sono noturno",
+          "night_waking": "Despertar noturno"
+        }
+      },
+      "current_sleep_start": { "name": "Início do sono atual" },
+      "last_awake": { "name": "Acordado desde" },
+      "next_nap": { "name": "Próxima soneca" },
+      "next_nap_end": { "name": "Fim previsto da soneca" },
+      "next_nap_duration": { "name": "Duração prevista da soneca" },
+      "next_wake_window": { "name": "Próxima janela de vigília" },
+      "next_bedtime": { "name": "Próxima hora de dormir" },
+      "scheduled_wake_up": { "name": "Despertar previsto" },
+      "last_wake_up": { "name": "Último despertar" },
+      "last_bedtime": { "name": "Última hora de dormir" },
+      "last_nap": { "name": "Última soneca" },
+      "last_night_waking": { "name": "Último despertar noturno" },
+      "last_diaper": { "name": "Última fralda" },
+      "last_diaper_content": { "name": "Tipo da última fralda" },
+      "last_feeding": { "name": "Última alimentação" },
+      "last_nursing": { "name": "Última mamada" },
+      "last_bottle": { "name": "Última mamadeira" },
+      "last_solids": { "name": "Últimos sólidos" },
+      "last_pumping": { "name": "Última ordenha" },
+      "last_temperature": { "name": "Última temperatura" },
+      "last_medicine": { "name": "Último medicamento" },
+      "today_day_sleep_minutes": { "name": "Sono diurno hoje" },
+      "today_naps_count": { "name": "Sonecas hoje" },
+      "today_night_wakings_count": { "name": "Despertares noturnos hoje" },
+      "today_diapers_count": { "name": "Fraldas hoje" },
+      "today_bottle_total": { "name": "Total de mamadeira hoje" },
+      "last_wet_diaper": { "name": "Última fralda molhada" },
+      "last_dry_diaper": { "name": "Última fralda seca" },
+      "last_dirty_diaper": { "name": "Última fralda suja" },
+      "last_mixed_diaper": { "name": "Última fralda mista" },
+      "today_solids_total": { "name": "Total de sólidos hoje" },
+      "today_pumped_total": { "name": "Total ordenhado hoje" },
+      "latest_weight": { "name": "Último peso" },
+      "latest_height": { "name": "Última altura" },
+      "latest_head_circumference": { "name": "Último perímetro cefálico" },
+      "bedtime_routine_progress": { "name": "Itens da rotina noturna" },
+      "average_day_sleep": { "name": "Média de sono diurno" },
+      "average_night_sleep": { "name": "Média de sono noturno" },
+      "average_naps_per_day": { "name": "Média de sonecas por dia" },
+      "next_nap_transition": { "name": "Próxima transição de sonecas" },
+      "sleep_cues": { "name": "Sinais de sono" }
+    },
+    "switch": {
+      "status_teething": { "name": "Status: Dentição" },
+      "status_fever": { "name": "Status: Febre" },
+      "status_common_cold": { "name": "Status: Resfriado" },
+      "status_upset_tummy": { "name": "Status: Dor de barriga" },
+      "status_traveling": { "name": "Status: Viajando" }
+    },
+    "select": {
+      "schedule_alternative": { "name": "Alternativa de agenda" }
+    },
+    "button": {
+      "start_nap": { "name": "Iniciar soneca" },
+      "pause_resume_nap": { "name": "Pausar ou retomar soneca" },
+      "end_nap": { "name": "Encerrar soneca" },
+      "skip_next_nap": { "name": "Pular próxima soneca" },
+      "log_wake_up": { "name": "Registrar despertar" },
+      "log_bedtime": { "name": "Registrar hora de dormir" },
+      "start_night_waking": { "name": "Iniciar despertar noturno" },
+      "end_night_waking": { "name": "Encerrar despertar noturno" }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: "Be concise. Report concrete defects with their trigger and impact. Keep public code and documentation in English."
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  review_progress: true
+  commit_status: true
+  fail_commit_status: true
+  auto_approvals:
+    enabled: true
+    max_merge_risk: moderate
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 0
+    drafts: false
+    ignore_usernames: []
+  path_instructions:
+    - path: "custom_components/**"
+      instructions: "Follow AGENTS.md. Prioritize HA lifecycle, token refresh atomicity, redaction of credentials and family PII in logs/diagnostics, BED_TIME midnight handling, pause/night-waking sleep state derivation, and clean HTTP session/error handling."
+    - path: "tests/**"
+      instructions: "Require meaningful regression coverage for changed behavior using synthetic sanitized HA fixtures without live Napper API access. Do not weaken assertions to make CI pass."
+    - path: ".github/workflows/**"
+      instructions: "Preserve required HACS, Hassfest, and CI check names. Do not execute untrusted PR code with privileged pull_request_target credentials. Keep third-party actions pinned by commit."
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - AGENTS.md

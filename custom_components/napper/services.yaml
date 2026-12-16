@@ -1,0 +1,941 @@
+start_nap:
+  name: Start nap
+  description: Start an ongoing daytime nap timer in Napper.
+  fields:
+    device_id:
+      name: Baby device
+      description: Optional Napper baby device (required if multiple babies exist).
+      selector:
+        device:
+          integration: napper
+    timestamp:
+      name: Start time
+      description: Optional ISO-8601 timestamp (defaults to now).
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    how_baby_slept:
+      name: How baby slept
+      selector:
+        select:
+          options:
+            - IN_BED
+            - NURSING
+            - WORN_OR_HELD
+            - NEXT_TO_ME
+            - BOTTLE
+            - STROLLER
+            - CAR
+            - SWING
+    time_to_fall_asleep:
+      name: Time to fall asleep
+      selector:
+        select:
+          options:
+            - QUICK
+            - AS_USUAL
+            - TOOK_A_WHILE
+
+pause_nap:
+  name: Pause nap
+  description: Pause an ongoing nap timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    timestamp:
+      name: Pause time
+      selector:
+        text:
+
+resume_nap:
+  name: Resume nap
+  description: Resume a paused nap timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    timestamp:
+      name: Resume time
+      selector:
+        text:
+
+end_nap:
+  name: End nap
+  description: Close an ongoing nap timer (raises an error if no open nap exists).
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    timestamp:
+      name: End time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    how_baby_woke:
+      name: How baby woke
+      selector:
+        select:
+          options:
+            - WOKE_UP_NATURALLY
+            - WOKE_UP_CHILD
+    baby_mood_on_wake_up:
+      name: Mood on wake up
+      selector:
+        select:
+          options:
+            - BAD
+            - NEUTRAL
+            - GOOD
+            - UPSET
+            - FUSSY
+            - CALM
+
+log_nap:
+  name: Log completed nap
+  description: Log a completed nap with explicit start and end timestamps.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    start:
+      name: Start time
+      selector:
+        text:
+    end:
+      name: End time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    how_baby_slept:
+      name: How baby slept
+      selector:
+        select:
+          options:
+            - IN_BED
+            - NURSING
+            - WORN_OR_HELD
+            - NEXT_TO_ME
+            - BOTTLE
+            - STROLLER
+            - CAR
+            - SWING
+    how_baby_woke:
+      name: How baby woke
+      selector:
+        select:
+          options:
+            - WOKE_UP_NATURALLY
+            - WOKE_UP_CHILD
+
+skip_nap:
+  name: Skip nap
+  description: Mark the next scheduled nap as skipped.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    timestamp:
+      name: Nap time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_bedtime:
+  name: Log bedtime
+  description: Log bedtime (handles post-midnight times using Napper's anchoring rule).
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    timestamp:
+      name: Bedtime
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    how_baby_slept:
+      name: How baby slept
+      selector:
+        select:
+          options:
+            - IN_BED
+            - NURSING
+            - WORN_OR_HELD
+            - NEXT_TO_ME
+            - BOTTLE
+            - STROLLER
+            - CAR
+            - SWING
+    time_to_fall_asleep:
+      name: Time to fall asleep
+      selector:
+        select:
+          options:
+            - QUICK
+            - AS_USUAL
+            - TOOK_A_WHILE
+
+log_wake_up:
+  name: Log wake up
+  description: Log morning wake up.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    timestamp:
+      name: Wake up time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    how_baby_woke:
+      name: How baby woke
+      selector:
+        select:
+          options:
+            - WOKE_UP_NATURALLY
+            - WOKE_UP_CHILD
+    baby_mood_on_wake_up:
+      name: Mood on wake up
+      selector:
+        select:
+          options:
+            - BAD
+            - NEUTRAL
+            - GOOD
+            - UPSET
+            - FUSSY
+            - CALM
+
+start_night_waking:
+  name: Start night waking
+  description: Start an ongoing night waking timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    timestamp:
+      name: Start time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+end_night_waking:
+  name: End night waking
+  description: Close an ongoing night waking timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    timestamp:
+      name: End time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    baby_mood_on_wake_up:
+      name: Mood
+      selector:
+        select:
+          options:
+            - BAD
+            - NEUTRAL
+            - GOOD
+            - UPSET
+            - FUSSY
+            - CALM
+
+log_night_waking:
+  name: Log completed night waking
+  description: Log a completed night waking span.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    start:
+      name: Start time
+      selector:
+        text:
+    end:
+      name: End time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+start_nursing:
+  name: Start nursing
+  description: Start an ongoing nursing session timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    breast:
+      name: Breast side
+      default: LEFT
+      selector:
+        select:
+          options:
+            - LEFT
+            - RIGHT
+    timestamp:
+      name: Start time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+switch_nursing_breast:
+  name: Switch nursing breast
+  description: Switch the active side on an ongoing nursing timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    breast:
+      name: Target breast side
+      selector:
+        select:
+          options:
+            - LEFT
+            - RIGHT
+    timestamp:
+      name: Switch time
+      selector:
+        text:
+
+pause_nursing:
+  name: Pause nursing
+  description: Pause an ongoing nursing timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    timestamp:
+      name: Pause time
+      selector:
+        text:
+
+resume_nursing:
+  name: Resume nursing
+  description: Resume a paused nursing timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    breast:
+      name: Breast side
+      selector:
+        select:
+          options:
+            - LEFT
+            - RIGHT
+    timestamp:
+      name: Resume time
+      selector:
+        text:
+
+end_nursing:
+  name: End nursing
+  description: Close an ongoing nursing timer.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      default: current
+      selector:
+        text:
+    timestamp:
+      name: End time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_nursing:
+  name: Log completed nursing
+  description: Log a completed nursing session with optional per-side durations.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    start:
+      name: Start time
+      selector:
+        text:
+    end:
+      name: End time
+      selector:
+        text:
+    breast:
+      name: Active breast
+      selector:
+        select:
+          options:
+            - LEFT
+            - RIGHT
+    left_minutes:
+      name: Left breast (minutes)
+      selector:
+        number:
+          min: 0
+          max: 180
+          step: 0.5
+          mode: box
+    right_minutes:
+      name: Right breast (minutes)
+      selector:
+        number:
+          min: 0
+          max: 180
+          step: 0.5
+          mode: box
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_bottle:
+  name: Log bottle feeding
+  description: Log a bottle feeding with milk type and volume.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    bottle_feeding_type:
+      name: Bottle type
+      required: true
+      selector:
+        select:
+          options:
+            - FORMULA
+            - BREAST_MILK
+            - OTHER
+    amount:
+      name: Amount (mL)
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 1000
+          step: 5
+          mode: box
+    timestamp:
+      name: Time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_solids:
+  name: Log solid food
+  description: Log a solid food feeding.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    amount:
+      name: Amount
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 5
+          mode: box
+    timestamp:
+      name: Time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_pumping:
+  name: Log pumping
+  description: Log a pumping session with left and right volumes.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    amount_left:
+      name: Left volume (mL)
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 5
+          mode: box
+    amount_right:
+      name: Right volume (mL)
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 5
+          mode: box
+    timestamp:
+      name: Time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_diaper:
+  name: Log diaper change
+  description: Log a diaper change using Napper's official content enum.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    content:
+      name: Diaper content
+      required: true
+      selector:
+        select:
+          options:
+            - WET
+            - DIRTY
+            - MIXED
+            - DRY
+    weight:
+      name: Diaper weight (g)
+      selector:
+        number:
+          min: 0
+          max: 2000
+          step: 1
+          mode: box
+    timestamp:
+      name: Time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_temperature:
+  name: Log temperature
+  description: Log a baby body temperature reading in Celsius.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    temperature:
+      name: Temperature (°C)
+      required: true
+      selector:
+        number:
+          min: 33.0
+          max: 43.0
+          step: 0.1
+          mode: box
+    timestamp:
+      name: Time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+log_medicine:
+  name: Log medicine
+  description: Log a medicine dose with dedicated medicine name and optional comment.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    medicine_name:
+      name: Medicine name
+      selector:
+        text:
+    timestamp:
+      name: Time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+
+update_log:
+  name: Update log
+  description: Update fields on an existing recent log without discarding other fields.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      required: true
+      selector:
+        text:
+    start:
+      name: Start time
+      selector:
+        text:
+    end:
+      name: End time
+      selector:
+        text:
+    comment:
+      name: Comment
+      selector:
+        text:
+    medicine_name:
+      name: Medicine name
+      selector:
+        text:
+    diaper_content:
+      name: Diaper content
+      selector:
+        select:
+          options:
+            - WET
+            - DIRTY
+            - MIXED
+            - DRY
+    diaper_weight:
+      name: Diaper weight (g)
+      selector:
+        number:
+          min: 0
+          max: 2000
+          step: 1
+          mode: box
+    amount:
+      name: Amount
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 5
+          mode: box
+    temperature:
+      name: Temperature (°C)
+      selector:
+        number:
+          min: 33.0
+          max: 43.0
+          step: 0.1
+          mode: box
+
+delete_log:
+  name: Delete log
+  description: Delete a log entry by ID.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    log_id:
+      name: Log ID
+      required: true
+      selector:
+        text:
+    cascade_night_wakings:
+      name: Cascade night wakings
+      default: false
+      selector:
+        boolean:
+
+get_logs:
+  name: Get logs
+  description: Retrieve logs for a date range (via /logs-between-days) or from recent cache.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    start_date:
+      name: Start date (YYYY-MM-DD)
+      selector:
+        text:
+    end_date:
+      name: End date (YYYY-MM-DD)
+      selector:
+        text:
+    category:
+      name: Category
+      selector:
+        select:
+          options:
+            - WOKE_UP
+            - NAP
+            - BED_TIME
+            - NIGHT_WAKING
+            - BOTTLE
+            - NURSING
+            - PUMPING
+            - SOLIDS
+            - CHANGED_DIAPER
+            - TEMPERATURE
+            - MEDICINE
+
+log_measurement:
+  name: Log growth measurement
+  description: Save weight, height, and/or head circumference for a date.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    date:
+      name: Date (YYYY-MM-DD)
+      selector:
+        text:
+    weight:
+      name: Weight (kg)
+      selector:
+        number:
+          min: 0.5
+          max: 50
+          step: 0.01
+          mode: box
+    height:
+      name: Height (cm)
+      selector:
+        number:
+          min: 20
+          max: 150
+          step: 0.1
+          mode: box
+    head_circumference:
+      name: Head circumference (cm)
+      selector:
+        number:
+          min: 20
+          max: 70
+          step: 0.1
+          mode: box
+
+delete_measurement:
+  name: Delete growth measurement
+  description: Delete a growth measurement by YYYY-MM-DD date.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    date:
+      name: Date (YYYY-MM-DD)
+      required: true
+      selector:
+        text:
+
+set_sleep_cues:
+  name: Set sleep cues
+  description: Update the baby's recorded sleep cues.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    cues:
+      name: Sleep cues
+      required: true
+      selector:
+        select:
+          multiple: true
+          options:
+            - MILD_FUSSING
+            - RED_EYEBROWS
+            - TURNING_AWAY
+            - RUBBING_EYES
+            - YAWNING
+            - STARING
+
+set_baby_status:
+  name: Set baby status
+  description: Activate an ongoing status (teething, fever, cold, upset tummy, traveling).
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    category:
+      name: Status category
+      required: true
+      selector:
+        select:
+          options:
+            - TEETHING
+            - FEVER
+            - COMMON_COLD
+            - UPSET_TUMMY
+            - TRAVELING
+    start:
+      name: Start time
+      selector:
+        text:
+    end:
+      name: End time
+      selector:
+        text:
+
+clear_baby_status:
+  name: Clear baby status
+  description: Remove an active baby status.
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    category:
+      name: Status category
+      required: true
+      selector:
+        select:
+          options:
+            - TEETHING
+            - FEVER
+            - COMMON_COLD
+            - UPSET_TUMMY
+            - TRAVELING
+    status_id:
+      name: Status ID
+      selector:
+        text:
+
+toggle_bedtime_routine_item:
+  name: Toggle bedtime routine item
+  description: Mark or unmark a bedtime routine task for today (or a specific date).
+  fields:
+    device_id:
+      name: Baby device
+      selector:
+        device:
+          integration: napper
+    item_type:
+      name: Task type
+      required: true
+      selector:
+        text:
+    date:
+      name: Date (YYYY-MM-DD)
+      selector:
+        text:

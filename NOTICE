@@ -1,0 +1,9 @@
+Napper brand images in custom_components/napper/brand are retrieved from the
+official Napper Google Play Store listing solely for product identification.
+
+Napper names and logos belong to Napper AB and their respective owners, and are
+not covered by this project's MIT software license. This independent community
+project has no relationship with and is not affiliated with, sponsored by, or
+endorsed by Napper AB or Home Assistant. See
+custom_components/napper/BRAND_ASSETS.md and THIRD_PARTY_NOTICES.md for
+provenance and legal notices.

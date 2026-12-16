@@ -1,0 +1,134 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Napper",
+        "description": "Enter the email address for your Napper account. A one-time verification code will be sent to your email.",
+        "data": {
+          "email": "Email address"
+        }
+      },
+      "otp": {
+        "title": "Enter verification code",
+        "description": "Enter the one-time verification code sent to {email}.",
+        "data": {
+          "otp": "Verification code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Napper",
+        "description": "Your Napper session expired. Confirm your email address to request a new verification code.",
+        "data": {
+          "email": "Email address"
+        }
+      }
+    },
+    "error": {
+      "invalid_email": "Please enter a valid email address.",
+      "invalid_auth": "Invalid or expired verification code.",
+      "cannot_connect": "Unable to reach the Napper API.",
+      "rate_limited": "Too many requests. Please wait a moment and try again.",
+      "no_babies": "No baby profiles were found on this Napper account.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Napper account is already configured.",
+      "reauth_successful": "Reauthentication with Napper succeeded."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Napper options",
+        "description": "Configure how often Home Assistant polls Napper for updates.",
+        "data": {
+          "poll_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "sleeping": { "name": "Sleeping" },
+      "night_sleeping": { "name": "Night sleeping" },
+      "day_mode": { "name": "Day mode" },
+      "napping": { "name": "Napping" },
+      "nap_paused": { "name": "Nap paused" },
+      "night_waking": { "name": "Night waking" },
+      "nursing": { "name": "Nursing" }
+    },
+    "sensor": {
+      "sleep_state": {
+        "name": "Sleep state",
+        "state": {
+          "awake": "Awake",
+          "napping": "Napping",
+          "nap_paused": "Nap paused",
+          "night_sleeping": "Night sleeping",
+          "night_waking": "Night waking"
+        }
+      },
+      "current_sleep_start": { "name": "Current sleep start" },
+      "last_awake": { "name": "Last awake" },
+      "next_nap": { "name": "Next nap" },
+      "next_nap_end": { "name": "Expected nap end" },
+      "next_nap_duration": { "name": "Expected nap duration" },
+      "next_wake_window": { "name": "Next wake window" },
+      "next_bedtime": { "name": "Next bedtime" },
+      "scheduled_wake_up": { "name": "Scheduled wake up" },
+      "last_wake_up": { "name": "Last wake up" },
+      "last_bedtime": { "name": "Last bedtime" },
+      "last_nap": { "name": "Last nap" },
+      "last_night_waking": { "name": "Last night waking" },
+      "last_diaper": { "name": "Last diaper" },
+      "last_diaper_content": { "name": "Last diaper content" },
+      "last_feeding": { "name": "Last feeding" },
+      "last_nursing": { "name": "Last nursing" },
+      "last_bottle": { "name": "Last bottle" },
+      "last_solids": { "name": "Last solids" },
+      "last_pumping": { "name": "Last pumping" },
+      "last_temperature": { "name": "Last temperature" },
+      "last_medicine": { "name": "Last medicine" },
+      "today_day_sleep_minutes": { "name": "Today day sleep" },
+      "today_naps_count": { "name": "Today naps" },
+      "today_night_wakings_count": { "name": "Today night wakings" },
+      "today_diapers_count": { "name": "Today diapers" },
+      "today_bottle_total": { "name": "Today bottle total" },
+      "last_wet_diaper": { "name": "Last wet diaper" },
+      "last_dry_diaper": { "name": "Last dry diaper" },
+      "last_dirty_diaper": { "name": "Last dirty diaper" },
+      "last_mixed_diaper": { "name": "Last mixed diaper" },
+      "today_solids_total": { "name": "Today solids total" },
+      "today_pumped_total": { "name": "Today pumped total" },
+      "latest_weight": { "name": "Latest weight" },
+      "latest_height": { "name": "Latest height" },
+      "latest_head_circumference": { "name": "Latest head circumference" },
+      "bedtime_routine_progress": { "name": "Bedtime routine completed tasks" },
+      "average_day_sleep": { "name": "Average day sleep" },
+      "average_night_sleep": { "name": "Average night sleep" },
+      "average_naps_per_day": { "name": "Average naps per day" },
+      "next_nap_transition": { "name": "Next nap transition" },
+      "sleep_cues": { "name": "Sleep cues" }
+    },
+    "switch": {
+      "status_teething": { "name": "Status: Teething" },
+      "status_fever": { "name": "Status: Fever" },
+      "status_common_cold": { "name": "Status: Common cold" },
+      "status_upset_tummy": { "name": "Status: Upset tummy" },
+      "status_traveling": { "name": "Status: Traveling" }
+    },
+    "select": {
+      "schedule_alternative": { "name": "Schedule alternative" }
+    },
+    "button": {
+      "start_nap": { "name": "Start nap" },
+      "pause_resume_nap": { "name": "Pause or resume nap" },
+      "end_nap": { "name": "End nap" },
+      "skip_next_nap": { "name": "Skip next nap" },
+      "log_wake_up": { "name": "Log wake up" },
+      "log_bedtime": { "name": "Log bedtime" },
+      "start_night_waking": { "name": "Start night waking" },
+      "end_night_waking": { "name": "End night waking" }
+    }
+  }
+}
