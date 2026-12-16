@@ -431,6 +431,14 @@ def derive_baby_snapshot(
         and next_bedtime.previous_wake_window_minutes is not None
     ):
         next_wake_window = next_bedtime.previous_wake_window_minutes
+    elif last_awake is not None:
+        target_sleep = (
+            next_nap.time
+            if next_nap is not None and next_nap.time is not None
+            else (next_bedtime.time if next_bedtime is not None else None)
+        )
+        if target_sleep is not None and target_sleep > last_awake:
+            next_wake_window = round((target_sleep - last_awake).total_seconds() / 60)
 
     active_alt = _match_active_alternative(
         schedule_items,

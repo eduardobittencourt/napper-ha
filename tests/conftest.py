@@ -148,7 +148,7 @@ def make_mock_client(
         ),
     )
     client.get_logs_by_day.return_value = default_logs
-    client.get_predicted_schedule.return_value = (
+    default_schedule = (
         schedule
         if schedule is not None
         else [
@@ -167,6 +167,8 @@ def make_mock_client(
             ),
         ]
     )
+    client.get_today.return_value = (default_logs.logs, default_schedule)
+    client.get_predicted_schedule.return_value = default_schedule
     client.get_statuses.return_value = (
         statuses
         if statuses is not None

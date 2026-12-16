@@ -186,9 +186,9 @@ class NapperDataUpdateCoordinator(DataUpdateCoordinator[dict[str, BabySnapshot]]
 
             snapshots: dict[str, BabySnapshot] = {}
             for baby_id, baby in self._babies.items():
-                logs_by_day, schedule_items, statuses = await asyncio.gather(
+                logs_by_day, (_, schedule_items), statuses = await asyncio.gather(
                     self.client.get_logs_by_day(baby_id, today_str, default_tz=tz),
-                    self.client.get_predicted_schedule(baby_id, now, default_tz=tz),
+                    self.client.get_today(baby_id, now, default_tz=tz),
                     self.client.get_statuses(baby_id, default_tz=tz),
                 )
 
