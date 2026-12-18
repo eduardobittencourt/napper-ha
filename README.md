@@ -9,6 +9,8 @@
 <p align="center">
   <a href="https://github.com/eduardobittencourt/napper-ha/actions/workflows/ci.yml"><img src="https://github.com/eduardobittencourt/napper-ha/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/eduardobittencourt/napper-ha/actions/workflows/validate.yml"><img src="https://github.com/eduardobittencourt/napper-ha/actions/workflows/validate.yml/badge.svg" alt="HACS validation" /></a>
+  <a href="https://github.com/eduardobittencourt/napper-ha/actions/workflows/codeql.yml"><img src="https://github.com/eduardobittencourt/napper-ha/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=eduardobittencourt_napper-ha"><img src="https://sonarcloud.io/api/project_badges/measure?project=eduardobittencourt_napper-ha&amp;metric=alert_status" alt="Quality Gate Status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License MIT" /></a>
 </p>
 
@@ -44,10 +46,17 @@ source .venv/bin/activate
 ruff check .
 ruff format --check .
 bandit -r custom_components/napper
-pytest
+python scripts/check_repository.py
+node --test tests/test_release_gate.cjs
+pytest --cov-fail-under=90
 ```
 
-See [docs/NAPPER-API.md](docs/NAPPER-API.md) for the documented API contract.
+## Documentation
+
+- [Documentation index](docs/README.md) ([Visão geral em Português](docs/guides/overview.pt-BR.md))
+- [Installation](docs/guides/installation.md) · [Configuration](docs/guides/configuration.md) · [Entities & actions](docs/guides/entities.md) · [Troubleshooting](docs/guides/troubleshooting.md)
+- [Architecture](docs/reference/architecture.md) · [Napper API v6.89.0 reference](docs/NAPPER-API.md) · [Security](docs/reference/security.md)
+- [Testing](docs/development/testing.md) · [CI & code analysis](docs/development/ci.md) · [Releasing](docs/development/releasing.md) · [Changelog](CHANGELOG.md)
 
 ## Trademarks & Legal Notices
 

@@ -1,5 +1,8 @@
 {
   "name": "Napper",
-  "homeassistant": "2025.3.0",
-  "render_readme": true
+  "homeassistant": "2026.9.0",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "napper.zip",
+  "hide_default_branch": true
 }

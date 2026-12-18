@@ -12,6 +12,8 @@ from .const import DOMAIN
 from .coordinator import NapperDataUpdateCoordinator
 from .services import async_register_services, async_unregister_services
 
+VERSION = "0.1.1"
+
 type NapperConfigEntry = ConfigEntry[NapperDataUpdateCoordinator]
 
 PLATFORMS: list[Platform] = [
