@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.napper.api import (
+    NapperApiError,
     NapperAuthError,
     NapperConnectionError,
     NapperRateLimitError,
@@ -149,3 +150,65 @@ async def test_reauth_and_options_flow(hass: HomeAssistant) -> None:
         )
         assert opt["type"] == FlowResultType.CREATE_ENTRY
         assert entry.options[CONF_POLL_INTERVAL] == 120
+
+
+async def test_config_flow_remaining_error_paths(hass: HomeAssistant) -> None:
+    mock_client = _mock_flow_client()
+
+    with patch(
+        "custom_components.napper.config_flow.NapperClient",
+        return_value=mock_client,
+    ):
+        # Unknown NapperError on send_otp
+        mock_client.send_otp.side_effect = NapperApiError("unexpected")
+        res = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        res = await hass.config_entries.flow.async_configure(
+            res["flow_id"], {CONF_EMAIL: "parent@example.com"}
+        )
+        assert res["errors"] == {"base": "unknown"}
+
+        # Move to OTP step and test rate_limited, cannot_connect, unknown, no_babies
+        mock_client.send_otp.side_effect = None
+        res = await hass.config_entries.flow.async_configure(
+            res["flow_id"], {CONF_EMAIL: "parent@example.com"}
+        )
+        assert res["step_id"] == "otp"
+
+        for exc, expected_err in (
+            (NapperRateLimitError("429"), "rate_limited"),
+            (NapperConnectionError("down"), "cannot_connect"),
+            (NapperApiError("500"), "unknown"),
+        ):
+            mock_client.email_login.side_effect = exc
+            res = await hass.config_entries.flow.async_configure(
+                res["flow_id"], {CONF_OTP: "111111"}
+            )
+            assert res["errors"] == {"base": expected_err}
+
+        mock_client.email_login.side_effect = None
+        mock_client.get_babies.return_value = []
+        res = await hass.config_entries.flow.async_configure(
+            res["flow_id"], {CONF_OTP: "111111"}
+        )
+        assert res["errors"] == {"base": "no_babies"}
+
+    # Reauth confirm error paths
+    entry = make_config_entry()
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.napper.config_flow.NapperClient",
+        return_value=mock_client,
+    ):
+        res = await entry.start_reauth_flow(hass)
+        for exc, expected_err in (
+            (NapperRateLimitError("429"), "rate_limited"),
+            (NapperConnectionError("down"), "cannot_connect"),
+            (NapperApiError("500"), "unknown"),
+        ):
+            mock_client.send_otp.side_effect = exc
+            res = await hass.config_entries.flow.async_configure(
+                res["flow_id"], {CONF_EMAIL: "parent@example.com"}
+            )
+            assert res["errors"] == {"base": expected_err}

@@ -14,8 +14,23 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: Tests, lint, and security
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  python:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,11 +48,110 @@ jobs:
           pytest-cov==7.1.0
           ruff==0.17.7
           bandit==1.9.4
-      - name: Ruff check
+      - name: Ruff lint and format check
         run: |
           ruff check .
           ruff format --check .
       - name: Bandit security check
         run: bandit -r custom_components/napper
-      - name: Pytest
-        run: pytest
+      - name: Repository integrity checks
+        run: python scripts/check_repository.py
+      - name: Test release gate with JavaScript coverage
+        run: >-
+          node --test --experimental-test-coverage
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=lcov --test-reporter-destination=coverage-js.lcov
+          tests/test_release_gate.cjs
+      - name: Run Python test suite with coverage gate
+        run: pytest --cov-fail-under=90
+        env:
+          COVERAGE_FILE: .coverage.python
+      - name: Require Python and JavaScript coverage reports
+        run: |
+          test -s .coverage.python
+          test -s coverage-js.lcov
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-python
+          path: |
+            .coverage.python
+            coverage-js.lcov
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Build HACS ZIP archive
+        run: python scripts/package_release.py
+      - name: Verify HACS ZIP archive and checksum
+        run: python scripts/check_repository.py --archive dist/napper.zip
+      - name: Upload release archive preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-archive
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  sonar:
+    name: SonarQube scan
+    needs: [python, package]
+    # Fork PRs run tests without receiving the analysis credential.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Download coverage data from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: coverage-data
+          merge-multiple: true
+      - name: Require coverage from every suite
+        run: |
+          test -s coverage-data/.coverage.python
+          test -s coverage-data/coverage-js.lcov
+      - name: Combine coverage and export XML
+        run: |
+          python -m pip install --only-binary=:all: 'coverage==7.18.0'
+          python -m coverage combine coverage-data
+          python -m coverage xml -o coverage.xml
+      - name: Read integration version
+        run: |
+          python -c 'import json, os, re; from pathlib import Path; version = json.loads(Path("custom_components/napper/manifest.json").read_text())["version"]; assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+[A-Za-z0-9.+_-]*", version), "Invalid integration version"; print("SONAR_PROJECT_VERSION=" + version, file=open(os.environ["GITHUB_ENV"], "a"))'
+      - name: Require analysis credential
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: test -n "$SONAR_TOKEN"
+      - name: Analyze with SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >-
+            -Dsonar.projectVersion=${{ env.SONAR_PROJECT_VERSION }}
+            -Dsonar.qualitygate.wait=true

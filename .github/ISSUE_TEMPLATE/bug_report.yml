@@ -1,0 +1,46 @@
+name: Bug report / Relatar problema
+description: Report a reproducible problem without private account or family data.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the troubleshooting guide first. English or Portuguese is fine.
+        Do not include tokens, OTP codes, emails, baby IDs, baby names, raw API
+        responses, or Home Assistant backups. Use private security reporting for vulnerabilities.
+  - type: input
+    id: versions
+    attributes:
+      label: Home Assistant and integration versions
+      placeholder: HA 2026.12.2 / napper-ha 0.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: account_role
+    attributes:
+      label: Napper account role
+      options:
+        - Owner
+        - Shared caregiver
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected behavior, and actual behavior
+      description: Mention the entities or napper.* actions involved and how the official Napper app shows the same event.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized errors or diagnostics
+      description: Review every field before sharing. Remove any emails, tokens, baby names, or free-text comments.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I reviewed the report and removed credentials, emails, baby identifiers, and private API data.
+          required: true

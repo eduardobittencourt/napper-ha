@@ -418,3 +418,239 @@ async def test_nursing_night_waking_and_update_services(hass: HomeAssistant) -> 
         blocking=True,
     )
     assert client.put_log.call_args.args[1].comment == "settled quickly"
+
+
+async def test_remaining_services_and_error_guards(hass: HomeAssistant) -> None:
+    from custom_components.napper.api import NapperApiError
+
+    now = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
+    client = make_mock_client()
+    await _setup_integration(hass, client)
+
+    # log_nap & log_night_waking completed spans
+    await hass.services.async_call(
+        DOMAIN,
+        "log_nap",
+        {
+            "start": (now - timedelta(hours=1)).isoformat(),
+            "end": now.isoformat(),
+            "comment": "good nap",
+        },
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "log_night_waking",
+        {
+            "start": (now - timedelta(minutes=30)).isoformat(),
+            "end": now.isoformat(),
+            "comment": "brief",
+        },
+        blocking=True,
+    )
+
+    # log_solids, log_pumping, log_temperature
+    await hass.services.async_call(
+        DOMAIN,
+        "log_solids",
+        {"amount": 75, "comment": "banana"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "log_pumping",
+        {"amount_left": 50, "amount_right": 45, "comment": "morning"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "log_temperature",
+        {"temperature": 36.8, "comment": "normal"},
+        blocking=True,
+    )
+
+    # set_baby_status, clear_baby_status (auto-resolve & missing error)
+    await hass.services.async_call(
+        DOMAIN,
+        "set_baby_status",
+        {
+            "category": "TRAVELING",
+            "start": now.isoformat(),
+            "end": (now + timedelta(days=1)).isoformat(),
+        },
+        blocking=True,
+    )
+    client.put_status.assert_awaited()
+
+    await hass.services.async_call(
+        DOMAIN,
+        "clear_baby_status",
+        {"category": "TEETHING"},
+        blocking=True,
+    )
+    client.delete_status.assert_awaited_with("baby-1", "TEETHING", "st-1")
+
+    with pytest.raises(HomeAssistantError, match="No active FEVER"):
+        await hass.services.async_call(
+            DOMAIN,
+            "clear_baby_status",
+            {"category": "FEVER"},
+            blocking=True,
+        )
+
+    # delete_measurement + log_measurement without metrics raises
+    await hass.services.async_call(
+        DOMAIN,
+        "delete_measurement",
+        {"date": "2026-12-10"},
+        blocking=True,
+    )
+    client.delete_measurement.assert_awaited_with("baby-1", "2026-12-10")
+
+    with pytest.raises(HomeAssistantError, match="Provide at least one"):
+        await hass.services.async_call(
+            DOMAIN,
+            "log_measurement",
+            {"date": "2026-12-16"},
+            blocking=True,
+        )
+
+    # toggle_bedtime_routine_item uncheck branch (BATH is already completed)
+    res_toggle = await hass.services.async_call(
+        DOMAIN,
+        "toggle_bedtime_routine_item",
+        {"item_type": "BATH"},
+        blocking=True,
+        return_response=True,
+    )
+    assert res_toggle["completed"] is False
+
+    # get_logs without dates uses cached recent logs
+    res_recent = await hass.services.async_call(
+        DOMAIN,
+        "get_logs",
+        {},
+        blocking=True,
+        return_response=True,
+    )
+    assert res_recent["count"] >= 1
+
+    # update_log all fields + not found + end < start
+    await hass.services.async_call(
+        DOMAIN,
+        "update_log",
+        {
+            "log_id": "LOG_diaper-1_CHANGED_DIAPER",
+            "start": (now - timedelta(hours=2)).isoformat(),
+            "end": (now - timedelta(hours=1)).isoformat(),
+            "comment": "updated",
+            "is_open": False,
+            "medicine_name": "Med",
+            "diaper_content": "POOP",
+            "diaper_weight": 50.0,
+            "amount": 100.0,
+            "temperature": 36.6,
+        },
+        blocking=True,
+    )
+    with pytest.raises(HomeAssistantError, match="not found"):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_log",
+            {"log_id": "LOG_missing_NAP", "comment": "nope"},
+            blocking=True,
+        )
+    with pytest.raises(HomeAssistantError, match="earlier than start"):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_log",
+            {
+                "log_id": "LOG_diaper-1_CHANGED_DIAPER",
+                "start": now.isoformat(),
+                "end": (now - timedelta(hours=1)).isoformat(),
+            },
+            blocking=True,
+        )
+
+    # Invalid timestamp & unknown device/baby guards
+    with pytest.raises(HomeAssistantError, match="Invalid ISO-8601 timestamp"):
+        await hass.services.async_call(
+            DOMAIN,
+            "log_solids",
+            {"timestamp": "not-a-timestamp"},
+            blocking=True,
+        )
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN,
+            "log_solids",
+            {"baby_id": "nonexistent-baby"},
+            blocking=True,
+        )
+
+    # API error propagation across write services
+    client.delete_log.side_effect = NapperApiError("delete failed")
+    with pytest.raises(HomeAssistantError, match="Failed to delete"):
+        await hass.services.async_call(
+            DOMAIN,
+            "delete_log",
+            {"log_id": "LOG_1_NAP"},
+            blocking=True,
+        )
+    client.get_logs_between_days.side_effect = NapperApiError("fetch failed")
+    with pytest.raises(HomeAssistantError, match="Failed to fetch logs"):
+        await hass.services.async_call(
+            DOMAIN,
+            "get_logs",
+            {"start_date": "2026-12-10"},
+            blocking=True,
+            return_response=True,
+        )
+    client.put_measurement.side_effect = NapperApiError("meas failed")
+    with pytest.raises(HomeAssistantError, match="Failed to save measurement"):
+        await hass.services.async_call(
+            DOMAIN,
+            "log_measurement",
+            {"weight": 8.5},
+            blocking=True,
+        )
+    client.delete_measurement.side_effect = NapperApiError("del meas failed")
+    with pytest.raises(HomeAssistantError, match="Failed to delete measurement"):
+        await hass.services.async_call(
+            DOMAIN,
+            "delete_measurement",
+            {"date": "2026-12-10"},
+            blocking=True,
+        )
+    client.put_sleep_cues.side_effect = NapperApiError("cues failed")
+    with pytest.raises(HomeAssistantError, match="Failed to update sleep cues"):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_sleep_cues",
+            {"cues": ["YAWNING"]},
+            blocking=True,
+        )
+    client.put_status.side_effect = NapperApiError("status failed")
+    with pytest.raises(HomeAssistantError, match="Failed to save baby status"):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_baby_status",
+            {"category": "FEVER"},
+            blocking=True,
+        )
+    client.delete_status.side_effect = NapperApiError("clear failed")
+    with pytest.raises(HomeAssistantError, match="Failed to clear baby status"):
+        await hass.services.async_call(
+            DOMAIN,
+            "clear_baby_status",
+            {"category": "TEETHING"},
+            blocking=True,
+        )
+    client.put_routine_log.side_effect = NapperApiError("routine failed")
+    with pytest.raises(HomeAssistantError, match="Failed to update bedtime routine"):
+        await hass.services.async_call(
+            DOMAIN,
+            "toggle_bedtime_routine_item",
+            {"item_type": "READING"},
+            blocking=True,
+        )

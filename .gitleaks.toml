@@ -1,0 +1,4 @@
+title = "Napper Home Assistant secret scanning"
+
+[extend]
+useDefault = true

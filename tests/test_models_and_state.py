@@ -263,3 +263,206 @@ def test_state_machine_sleep_transitions_and_midnight_rollover() -> None:
     assert paused_snap.sleep_state == SLEEP_STATE_NAP_PAUSED
     assert paused_snap.is_nap_paused
     assert not paused_snap.is_asleep
+
+
+def test_models_wire_fields_and_parsing_edge_cases() -> None:
+    from custom_components.napper.api.models import (
+        Baby,
+        ScheduleAlternative,
+        TokenSet,
+        parse_iso_datetime,
+    )
+
+    assert parse_iso_datetime(None) is None
+    assert parse_iso_datetime("") is None
+    assert parse_iso_datetime("not-a-date") is None
+    assert parse_iso_datetime("2026-12-16T10:00:00", default_tz=UTC) == datetime(
+        2026, 12, 16, 10, 0, tzinfo=UTC
+    )
+    assert parse_iso_datetime(
+        int(datetime(2026, 12, 16, 10, 0, tzinfo=UTC).timestamp() * 1000),
+        default_tz=UTC,
+    ) == datetime(2026, 12, 16, 10, 0, tzinfo=UTC)
+
+    now = datetime(2026, 12, 16, 10, 0, tzinfo=UTC)
+    full_entry = LogEntry(
+        id="LOG_full_NAP",
+        category="NAP",
+        start=now,
+        end=now + timedelta(minutes=45),
+        is_open=False,
+        skipped=True,
+        comment="hello world",
+        created_by_user_id="user-1",
+        pauses=[
+            Pause(
+                start=now + timedelta(minutes=5),
+                end=now + timedelta(minutes=10),
+                breast="LEFT",
+            )
+        ],
+        diaper_content="WET",
+        diaper_weight=42.0,
+        bottle_feeding_type="FORMULA",
+        feeding_amount=120.0,
+        active_breast="LEFT",
+        breast_left_seconds=300,
+        breast_right_seconds=240,
+        amount_pumped_left=60.0,
+        amount_pumped_right=55.0,
+        temperature=37.1,
+        medicine_name="Drops",
+        how_baby_slept="IN_BED",
+        how_baby_woke="WOKE_UP_NATURALLY",
+        time_to_fall_asleep="QUICK",
+        baby_mood_on_wake_up="GOOD",
+    )
+    wire = full_entry.to_wire_payload()
+    assert wire["diaperContent"] == "WET"
+    assert wire["diaperWeight"] == 42.0
+    assert wire["bottleFeedingType"] == "FORMULA"
+    assert wire["feedingAmount"] == 120.0
+    assert wire["activeBreast"] == "LEFT"
+    assert wire["breastLeftMinutes"] == 300
+    assert wire["breastRightMinutes"] == 240
+    assert wire["amountPumpedLeft"] == 60.0
+    assert wire["amountPumpedRight"] == 55.0
+    assert wire["temperature"] == 37.1
+    assert wire["medicineName"] == "Drops"
+    assert wire["howBabySlept"] == "IN_BED"
+    assert wire["howBabyWoke"] == "WOKE_UP_NATURALLY"
+    assert wire["timeToFallAsleep"] == "QUICK"
+    assert wire["babyMoodOnWakeUp"] == "GOOD"
+    assert wire["skipped"] is True
+
+    roundtripped = LogEntry.from_dict(wire, default_tz=UTC)
+    assert roundtripped.medicine_name == "Drops"
+    assert roundtripped.temperature == 37.1
+    assert roundtripped.comment == "hello world"
+
+    # Baby, BabyStatus, ScheduleAlternative, TokenSet edge cases
+    baby = Baby.from_dict(
+        {"id": "b2", "name": "Noah", "birthday": "2026-01-01", "isOwner": True}
+    )
+    assert baby.id == "b2"
+    st = BabyStatus.from_dict(
+        {"id": "s1", "category": "FEVER", "start": now.isoformat()}, default_tz=UTC
+    )
+    assert st.category == "FEVER"
+    alt = ScheduleAlternative.from_dict(
+        {"type": "two_naps", "items": [{"type": "NAP", "time": now.isoformat()}]},
+        default_tz=UTC,
+    )
+    assert alt.type == "two_naps"
+    assert len(alt.items) == 1
+    tok = TokenSet.from_api_item(
+        {"idToken": {"token": "t", "payload": {}}, "refreshToken": {"token": "r"}},
+        fallback_user_id="u-fallback",
+    )
+    assert tok.user_id == "u-fallback"
+    assert Pause.from_dict({"start": "invalid"}) is None
+    assert Pause.from_dict({}) is None
+
+
+def test_state_additional_branches() -> None:
+    now = datetime(2026, 12, 16, 15, 0, tzinfo=BRT)
+    baby = make_baby()
+    # Pumping, solids, mixed/dry diapers, bottles, temperatures, wake-window fallback
+    logs = [
+        LogEntry(
+            id="LOG_2026-12-16_WOKE_UP",
+            category=LOG_CATEGORY_WOKE_UP,
+            start=now - timedelta(hours=3),
+            end=now - timedelta(hours=3),
+        ),
+        LogEntry(
+            id="l_dry",
+            category=LOG_CATEGORY_CHANGED_DIAPER,
+            start=now - timedelta(hours=2),
+            end=now - timedelta(hours=2),
+            diaper_content="DRY",
+        ),
+        LogEntry(
+            id="l_mix",
+            category=LOG_CATEGORY_CHANGED_DIAPER,
+            start=now - timedelta(hours=1),
+            end=now - timedelta(hours=1),
+            diaper_content="MIXED",
+        ),
+        LogEntry(
+            id="l_bm",
+            category="BOTTLE",
+            start=now - timedelta(minutes=50),
+            end=now - timedelta(minutes=50),
+            bottle_feeding_type="BREAST_MILK",
+            feeding_amount=100.0,
+        ),
+        LogEntry(
+            id="l_oth",
+            category="BOTTLE",
+            start=now - timedelta(minutes=45),
+            end=now - timedelta(minutes=45),
+            bottle_feeding_type="OTHER",
+            feeding_amount=50.0,
+        ),
+        LogEntry(
+            id="l_sol",
+            category="SOLIDS",
+            start=now - timedelta(minutes=40),
+            end=now - timedelta(minutes=40),
+            feeding_amount=80.0,
+        ),
+        LogEntry(
+            id="l_pump",
+            category="PUMPING",
+            start=now - timedelta(minutes=30),
+            end=now - timedelta(minutes=30),
+            amount_pumped_left=40.0,
+            amount_pumped_right=60.0,
+        ),
+        LogEntry(
+            id="l_t1",
+            category="TEMPERATURE",
+            start=now - timedelta(minutes=25),
+            end=now - timedelta(minutes=25),
+            temperature=36.5,
+        ),
+        LogEntry(
+            id="l_t2",
+            category="TEMPERATURE",
+            start=now - timedelta(minutes=10),
+            end=now - timedelta(minutes=10),
+            temperature=37.2,
+        ),
+    ]
+    sched = [
+        ScheduleItem(
+            type="WOKE_UP",
+            time=now - timedelta(hours=3),
+            completed=True,
+        ),
+        ScheduleItem(
+            type="NAP",
+            time=now + timedelta(minutes=30),
+            duration_minutes=60,
+            completed=False,
+            previous_wake_window_minutes=None,
+        ),
+    ]
+    snap = derive_baby_snapshot(baby, LogsByDay(logs=logs), sched, [], now=now)
+    assert snap.last_dry_diaper is not None
+    assert snap.last_mixed_diaper is not None
+    assert snap.today_bottle_breast_milk == 100.0
+    assert snap.today_bottle_other == 50.0
+    assert snap.today_solids_total == 80.0
+    assert snap.today_pumped_total == 100.0
+    assert (
+        snap.last_temperature is not None and snap.last_temperature.temperature == 37.2
+    )
+    assert (
+        snap.previous_temperature is not None
+        and snap.previous_temperature.temperature == 36.5
+    )
+    assert snap.scheduled_wake_up is not None
+    # Computed fallback wake window from last_awake -> next_nap (3h30m = 210m)
+    assert snap.next_wake_window_minutes == 210
