@@ -4,10 +4,11 @@ const {releaseGate} = require('../scripts/release_gate.cjs');
 
 const context = {repo: {owner: 'owner', repo: 'napper-ha'}, sha: 'release-sha'};
 
-test('release gate requires all six successful jobs on the exact main commit', async () => {
+test('release gate requires all six successful push jobs on the exact main commit', async () => {
   for (const problem of [
     'pending',
     'failed',
+    'pull-request-run',
     'missing',
     'skipped',
     'absent-run',
@@ -21,6 +22,7 @@ test('release gate requires all six successful jobs on the exact main commit', a
           listWorkflowRuns: async args => {
             assert.equal(args.head_sha, context.sha);
             assert.equal(args.branch, 'main');
+            assert.equal(args.event, 'push');
             return {
               data: {
                 workflow_runs:
@@ -29,6 +31,8 @@ test('release gate requires all six successful jobs on the exact main commit', a
                     : [
                         {
                           id: args.workflow_id,
+                          event:
+                            problem === 'pull-request-run' ? 'pull_request' : 'push',
                           status: problem === 'pending' ? 'in_progress' : 'completed',
                           conclusion: problem === 'failed' ? 'failure' : 'success',
                         },

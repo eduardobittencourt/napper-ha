@@ -15,4 +15,4 @@ Napper rotates refresh tokens periodically. The integration persists rotated tok
 
 Open **Configure** on the Napper config entry to adjust:
 
-- **Fast polling interval** (default: `60` seconds; range: `30`–`600` seconds). Secondary endpoints (growth measurements, sleep patterns, schedule alternatives, routines, sleep cues, and nap transitions) refresh on a slower 15-minute cadence and automatically refresh on demand after write actions.
+- **Fast polling interval** (default: `60` seconds; range: `30`–`3600` seconds). Secondary endpoints (growth measurements, sleep patterns, schedule alternatives, routines, sleep cues, and nap transitions) refresh on a slower 15-minute cadence and automatically refresh on demand after write actions.

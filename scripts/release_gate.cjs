@@ -1,4 +1,4 @@
-// Require successful CI and validation checks on the exact commit selected for a draft release.
+// Require successful push CI and validation checks on the exact commit selected for a draft release.
 async function releaseGate({github, context}) {
   const workflows = {
     'ci.yml': ['secrets', 'python', 'package', 'SonarQube scan'],
@@ -10,12 +10,17 @@ async function releaseGate({github, context}) {
       workflow_id,
       head_sha: context.sha,
       branch: 'main',
+      event: 'push',
       per_page: 1,
     });
     const run = data.workflow_runs[0];
-    if (run?.status !== 'completed' || run?.conclusion !== 'success') {
+    if (
+      run?.event !== 'push' ||
+      run?.status !== 'completed' ||
+      run?.conclusion !== 'success'
+    ) {
       throw new Error(
-        `${workflow_id} must pass on this exact main commit before drafting a release`
+        `${workflow_id} push run must pass on this exact main commit before drafting a release`
       );
     }
     const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {

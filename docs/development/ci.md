@@ -3,7 +3,7 @@
 ## Workflows
 
 - **`.github/workflows/ci.yml`**:
-  - `secrets`: Gitleaks scan against full git history using `.gitleaks.toml`.
+  - `secrets`: Gitleaks scan using `.gitleaks.toml`. On `push` and `pull_request` events, the pinned action scans the event-specific commit range (`fetch-depth: 0` ensures commit history is available for range diffs rather than scanning all older history on every PR).
   - `python`: Ruff lint/format, Bandit static security scan, `scripts/check_repository.py`, Node test runner with LCOV coverage for `scripts/release_gate.cjs`, and `pytest --cov-fail-under=90`.
   - `package`: Builds `dist/napper.zip` and `dist/SHA256SUMS` via `scripts/package_release.py` and verifies them with `scripts/check_repository.py --archive dist/napper.zip`.
   - `SonarQube scan`: Combines coverage artifacts, exports `coverage.xml`, and runs SonarCloud analysis with `-Dsonar.qualitygate.wait=true`.

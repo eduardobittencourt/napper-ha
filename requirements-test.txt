@@ -1,0 +1,4 @@
+pytest-homeassistant-custom-component==0.13.375
+pytest-cov==7.1.0
+ruff==0.17.7
+bandit==1.9.4
