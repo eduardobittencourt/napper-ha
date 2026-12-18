@@ -8,11 +8,13 @@ both welcome.
 
 Prerequisites: Python 3.14 and Node.js (for running the JavaScript release gate tests).
 
-1. Create a Python 3.14 virtual environment and install the pinned test and lint dependencies:
+1. Create a Python 3.14 virtual environment and install the hash-locked test and lint dependencies:
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements-test.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+python -m pip install --require-hashes --only-binary=:all: \
+  --no-binary=mock-open,pyric --no-build-isolation \
+  -r requirements-test.txt
 ```
 
 2. Run the local verification checks before opening a pull request:
