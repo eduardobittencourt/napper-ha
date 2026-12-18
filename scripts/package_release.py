@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import zipfile
@@ -11,16 +10,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / "custom_components" / "napper"
+DIST_DIR = ROOT / "dist"
 EXTRA_ROOT_FILES = ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md")
 
 
-def build_archive(output_dir: Path) -> Path:
+def build_archive() -> Path:
     """Create dist/napper.zip and dist/SHA256SUMS deterministically."""
     version = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))[
         "version"
     ]
-    output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / "napper.zip"
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    target = DIST_DIR / "napper.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         files = {
             path.relative_to(COMPONENT).as_posix(): path
@@ -36,7 +36,7 @@ def build_archive(output_dir: Path) -> Path:
             zip_info.external_attr = 0o644 << 16
             archive.writestr(zip_info, path.read_bytes())
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
-    (output_dir / "SHA256SUMS").write_text(
+    (DIST_DIR / "SHA256SUMS").write_text(
         f"{digest}  {target.name}\n",
         encoding="utf-8",
     )
@@ -46,10 +46,7 @@ def build_archive(output_dir: Path) -> Path:
 
 def main() -> None:
     """CLI entry point."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=ROOT / "dist")
-    args = parser.parse_args()
-    build_archive(args.output)
+    build_archive()
 
 
 if __name__ == "__main__":

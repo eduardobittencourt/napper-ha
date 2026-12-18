@@ -560,15 +560,16 @@ async def test_remaining_services_and_error_guards(hass: HomeAssistant) -> None:
             {"log_id": "LOG_missing_NAP", "comment": "nope"},
             blocking=True,
         )
+    bad_update_payload = {
+        "log_id": "LOG_diaper-1_CHANGED_DIAPER",
+        "start": now.isoformat(),
+        "end": (now - timedelta(hours=1)).isoformat(),
+    }
     with pytest.raises(HomeAssistantError, match="earlier than start"):
         await hass.services.async_call(
             DOMAIN,
             "update_log",
-            {
-                "log_id": "LOG_diaper-1_CHANGED_DIAPER",
-                "start": now.isoformat(),
-                "end": (now - timedelta(hours=1)).isoformat(),
-            },
+            bad_update_payload,
             blocking=True,
         )
 

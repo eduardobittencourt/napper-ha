@@ -456,13 +456,10 @@ def test_state_additional_branches() -> None:
     assert snap.today_bottle_other == 50.0
     assert snap.today_solids_total == 80.0
     assert snap.today_pumped_total == 100.0
-    assert (
-        snap.last_temperature is not None and snap.last_temperature.temperature == 37.2
-    )
-    assert (
-        snap.previous_temperature is not None
-        and snap.previous_temperature.temperature == 36.5
-    )
+    assert snap.last_temperature is not None
+    assert snap.last_temperature.temperature == 37.2
+    assert snap.previous_temperature is not None
+    assert snap.previous_temperature.temperature == 36.5
     assert snap.scheduled_wake_up is not None
     # Computed fallback wake window from last_awake -> next_nap (3h30m = 210m)
     assert snap.next_wake_window_minutes == 210

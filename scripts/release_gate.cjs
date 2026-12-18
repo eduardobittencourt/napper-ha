@@ -13,7 +13,7 @@ async function releaseGate({github, context}) {
       per_page: 1,
     });
     const run = data.workflow_runs[0];
-    if (!run || run.status !== 'completed' || run.conclusion !== 'success') {
+    if (run?.status !== 'completed' || run?.conclusion !== 'success') {
       throw new Error(
         `${workflow_id} must pass on this exact main commit before drafting a release`
       );
